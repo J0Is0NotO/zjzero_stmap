@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>我的印章地圖</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <!-- Heatmap -->
+  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+  <style>
+    #map { height: 100vh; }
+  </style>
+</head>
+
+<body>
+<div id="map"></div>
+
+<script>
+
+// ⭐ 改成你的 API
+const API_URL = "https://script.google.com/macros/s/AKfycbxME-da4uSRbbKKlh-uBYUTmrXhzS_yUV2w7fnnPzmyHuZVSVMmlJDVBfldoh1XUZs/exec";
+
+// 建立地圖
+var map = L.map('map').setView([23.5, 121], 7);
+
+// 地圖底圖
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18,
+}).addTo(map);
+
+// 讀資料
+fetch(API_URL)
+  .then(res => res.json())
+  .then(data => {
+
+    let heatData = [];
+
+    data.forEach(item => {
+
+      let lat = parseFloat(item.lat);
+      let lng = parseFloat(item.lng);
+
+      if (!lat || !lng) return;
+
+      // 加 marker
+      let marker = L.marker([lat, lng]).addTo(map);
+
+      marker.bindPopup(`
+        <b>${item.location}</b><br>
+        ${item.date}<br>
+        <img src="${item.image_url}" width="200"><br>
+        ${item.note || ""}
+      `);
+
+      // 熱區
+      heatData.push([lat, lng, 0.5]);
+    });
+
+    // 加熱區圖
+    L.heatLayer(heatData, {
+      radius: 25
+    }).addTo(map);
+
+  });
+
+</script>
+</body>
+</html>
